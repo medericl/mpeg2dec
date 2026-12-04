@@ -1,6 +1,7 @@
 tools/
 videos/
 énoncé/
+mpeg2dec-git/
 
 *.pgm
 *.ppm
@@ -27,3 +28,19 @@ venv/
 .vscode/
 .idea/
 .DS_Store
+player/player
+
+notes
+
+consigne.md
+
+player/*/
+!player/src/
+player/out_ppm/
+player/log.txt
+
+rapport.pdf
+
+images/
+images_sans_titre/
+rapport.md

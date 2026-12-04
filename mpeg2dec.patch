@@ -1,0 +1,39 @@
+diff --git a/src/mpeg2dec.c b/src/mpeg2dec.c
+index 59b36d7..e221e41 100644
+--- a/src/mpeg2dec.c
++++ b/src/mpeg2dec.c
+@@ -284,6 +284,13 @@ static void decode_mpeg2 (uint8_t * current, uint8_t * end)
+ 	case STATE_BUFFER:
+ 	    return;
+ 	case STATE_SEQUENCE:
++        // TP - A.8 - B.5
++        {
++            unsigned int frame_period = info->sequence->frame_period;
++            int progressive_sequence = (info->sequence->flags & SEQ_FLAG_PROGRESSIVE_SEQUENCE) ? 1 : 0;
++            fprintf (stderr, "[SEQUENCE] frame_period=%u progressive_sequence=%d\n", frame_period, progressive_sequence);
++        }
++
+ 	    /* might set nb fbuf, convert format, stride */
+ 	    /* might set fbufs */
+ 	    if (output->setup (output, info->sequence->width,
+@@ -340,6 +347,20 @@ static void decode_mpeg2 (uint8_t * current, uint8_t * end)
+ 	    /* draw current picture */
+ 	    /* might free frame buffer */
+ 	    if (info->display_fbuf) {
++            /* TP A.4 : log the MPEG-2 flags of each displayed picture */
++            static int image_num = 0;
++            const mpeg2_picture_t * pic = info->display_picture;
++
++            if (pic != NULL) {
++                int progressive_frame  = (pic->flags & PIC_FLAG_PROGRESSIVE_FRAME) ? 1 : 0;
++                int top_field_first    = (pic->flags & PIC_FLAG_TOP_FIELD_FIRST) ? 1 : 0;
++                int repeat_first_field = (pic->flags & PIC_FLAG_REPEAT_FIRST_FIELD) ? 1 : 0;
++
++                fprintf (stderr, "[FRAME] frame=%d progressive_frame=%d top_field_first=%d repeat_first_field=%d\n", image_num, progressive_frame, top_field_first, repeat_first_field);
++            }
++            image_num++;
++
++
+ 		if (output->draw)
+ 		    output->draw (output, info->display_fbuf->buf,
+ 				  info->display_fbuf->id);
